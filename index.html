@@ -1,10 +1,528 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <title>Mein Unternnsdjhfuehmen</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lamberti Webdesign - Professionelle Websites mit KI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+
+        /* Header */
+        .header { 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1); 
+            z-index: 1000; 
+            transition: all 0.3s ease; 
+        }
+        .header.scrolled { 
+            background: rgba(255, 255, 255, 0.98); 
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.2); 
+        }
+        
+        /* Scroll Progress Bar */
+        .scroll-progress { 
+            position: fixed; 
+            top: 80px; 
+            left: 0; 
+            width: 0%; 
+            height: 4px; 
+            background: #f88e46; 
+            z-index: 1001; 
+            transition: width 0.1s ease, top 0.3s ease; 
+        }
+        .header.scrolled ~ .scroll-progress { 
+            top: 60px; 
+        }
+        
+        .nav-container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            height: 80px; 
+            transition: all 0.3s ease; 
+        }
+        .header.scrolled .nav-container { height: 60px; }
+        
+        .logo { 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            color: #778bff; 
+            text-decoration: none; 
+            transition: all 0.3s ease; 
+        }
+        .header.scrolled .logo { font-size: 1.5rem; }
+        
+        .nav-menu { display: flex; list-style: none; gap: 30px; }
+        .nav-menu a { 
+            text-decoration: none; 
+            color: #778bff; 
+            font-weight: 500; 
+            transition: color 0.3s ease; 
+            position: relative; 
+        }
+        .nav-menu a:hover { color: #4c6586; }
+        .nav-menu a::after { 
+            content: ''; 
+            position: absolute; 
+            bottom: -5px; 
+            left: 0; 
+            width: 0; 
+            height: 2px; 
+            background: #B0C4DE; 
+            transition: width 0.3s ease; 
+        }
+        .nav-menu a:hover::after { width: 100%; }
+        
+        .cta-button { 
+            background: #778bff; 
+            color: white; 
+            padding: 12px 25px; 
+            border: none; 
+            border-radius: 30px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            text-decoration: none; 
+            display: inline-block; 
+        }
+        .header.scrolled .cta-button { padding: 10px 20px; font-size: 0.9rem; }
+        .cta-button:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 30px rgba(30, 144, 255, 0.3); 
+        }
+
+        /* Kontakt Modal */
+        .contact-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0, 0, 0, 0.7); 
+            z-index: 10000; 
+            display: none; 
+            backdrop-filter: blur(5px); 
+        }
+        .contact-modal { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            background: white; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); 
+            max-width: 500px; 
+            width: 90%; 
+            animation: modalSlideIn 0.3s ease-out; 
+        }
+        .contact-modal h3 { 
+            color: #f88e46; 
+            margin-bottom: 20px; 
+            font-size: 1.8rem; 
+            text-align: center; 
+        }
+        .contact-form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: 600; color: #333; }
+        .form-group input, .form-group textarea { 
+            padding: 12px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            transition: border-color 0.3s ease; 
+        }
+        .form-group input:focus, .form-group textarea:focus { 
+            outline: none; 
+            border-color: #f88e46; 
+        }
+        .form-buttons { display: flex; gap: 15px; justify-content: center; }
+        .close-btn { background: #ccc; color: #333; }
+        .close-btn:hover { background: #bbb; transform: none; box-shadow: none; }
+        .submit-btn { background: linear-gradient(135deg, #ff6600, #e55a00); }
+
+        @keyframes modalSlideIn { 
+            from { opacity: 0; transform: translate(-50%, -60%); } 
+            to { opacity: 1; transform: translate(-50%, -50%); } 
+        }
+
+        /* Hero Section */
+        .hero { 
+            height: 100vh; 
+            background: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            color: #778bff; 
+            position: relative; 
+            overflow: hidden; 
+        }
+        .hero-content { max-width: 800px; z-index: 2; position: relative; }
+        .hero h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 20px; 
+            font-weight: 700; 
+            line-height: 1.2; 
+            animation: slideInUp 1s ease-out; 
+        }
+        .hero .subtitle { 
+            font-size: 1.3rem; 
+            margin-bottom: 30px; 
+            opacity: 0.9; 
+            animation: slideInUp 1s ease-out 0.3s both; 
+        }
+        .hero .cta-group { animation: slideInUp 1s ease-out 0.6s both; }
+
+        @keyframes slideInUp { 
+            from { opacity: 0; transform: translateY(50px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* Sections */
+        .section { padding: 100px 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 2.5rem; margin-bottom: 20px; color: #333; }
+        .section-header p { 
+            font-size: 1.2rem; 
+            color: #666; 
+            max-width: 600px; 
+            margin: 0 auto; 
+        }
+
+        /* Features Grid */
+        .features-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+            gap: 40px; 
+            margin-top: 60px; 
+        }
+        .feature-card { 
+            background: rgb(250, 252, 255); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.1); 
+            transition: all 0.3s ease; 
+            position: relative; 
+            overflow: hidden; 
+        }
+        .feature-card img { width: 100%; border-radius: 10px; margin-bottom: 15px; }
+        .feature-card:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15); 
+        }
+
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #333; }
+        .feature-card p { color: #666; line-height: 1.6; }
+
+        /* About Section */
+        .about-section { background: linear-gradient(135deg, #f5f7fa 0%, #f7f7f7 100%); }
+        .about-content { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 60px; 
+            align-items: center; 
+        }
+        .about-image img { 
+            width: 100%; 
+            height: auto; 
+            display: block; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1); 
+        }
+
+        img[src="Kamera.jpg"] {
+    width:40%;       /* Bildgröße auf 50% reduzieren */
+    max-width: 500px; /* optional, maximale Breite */
+    height: auto;     /* proportional skalieren */
+    display: block;
+    margin-left: 5%;  /* je kleiner, desto weiter links */
+    margin-right: auto;
+}
+
+        /* AI Section */
+        .ai-section { 
+            background: white; 
+            color: #333; 
+            text-align: center; 
+        }
+        .ai-section img { 
+            max-width: 400px; 
+            width: 100%; 
+            border-radius: 15px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+        }
+        .ai-feature { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px); 
+            padding: 30px; 
+            border-radius: 15px; 
+            text-align: center; 
+        }
+
+        .horizontal-card {
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Abstand zwischen Bild und Text */
+}
+
+.feature-image {
+    width: 250px;  /* Bildgröße anpassen */
+    height: auto;
+    flex-shrink: 0; /* verhindert, dass Bild kleiner gedrückt wird */
+}
+
+.feature-text {
+    flex: 1;
+}
+
+
+        /* Footer */
+        .footer { 
+            background: #222; 
+            color: white; 
+            padding: 60px 0 30px; 
+            text-align: center; 
+        }
+        .footer-content { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 40px; 
+            margin-bottom: 40px; 
+        }
+        .footer-section h3 { margin-bottom: 20px; color: #f88e46; }
+        .footer-section a { color: #fffdfd; text-decoration: none; }
+        .footer-section a:hover { color: #f88e46; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .about-content { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .contact-modal { padding: 30px 20px; }
+            .nav-menu { gap: 15px; }
+            .nav-menu a { font-size: 0.9rem; }
+        }
+
+        /* Scroll animations */
+        .fade-in { 
+            opacity: 0; 
+            transform: translateY(30px); 
+            transition: all 1s ease; 
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+    </style>
 </head>
 <body>
-  <h1>Willkommen bei meinem!</h1>
-</body>
-</html>
+
+<!-- Scroll Progress Bar -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="header" id="header">
+    <nav class="nav-container">
+        <a href="#" class="logo">Lamberti Webdesign</a>
+        <ul class="nav-menu">
+            <li><a href="#start">Start</a></li>
+            <li><a href="#about">Über mich</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#ai">KI-Lösungen</a></li>
+            <li><a href="#pricing">Preise</a></li>
+        </ul>
+        <button class="cta-button" onclick="openContactModal()">Kontakt</button>
+    </nav>
+</header>
+
+<!-- Kontakt Modal -->
+<div class="contact-overlay" id="contactOverlay" onclick="closeContactModal()">
+    <div class="contact-modal" onclick="event.stopPropagation()">
+        <h3>Kontakt aufnehmen</h3>
+        <form class="contact-form" onsubmit="submitContact(event)">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">E-Mail-Adresse:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="message">Nachricht:</label>
+                <textarea id="message" name="message" rows="4" placeholder="Beschreiben Sie kurz Ihr Projekt..."></textarea>
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="cta-button close-btn" onclick="closeContactModal()">Schließen</button>
+                <button type="submit" class="cta-button submit-btn">Nachricht senden</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Maßgeschneiderte Websites mit KI-Power</h1>
+        <p class="subtitle">Als günstigster Webanbieter erstelle ich hochwertige, individuelle Websites...</p>
+        <div class="cta-group">
+            <button class="cta-button" onclick="openContactModal()">Jetzt Kontakt aufnehmen</button>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="start">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Unsere drei Säulen</h2>
+            <p>Designvorschlag, Festpreis, Kundenzufriedenheit</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <img src="Programmieren.jpg" alt="Programmieren und Webdesign">
+                <h3>Individuelles Webdesign</h3>
+                <p>Ich erstelle individuelle Websites...</p>
+            </div>
+            <div class="feature-card fade-in">
+              <img src="Efiizient.jpg" alt="Schnell & Effizient">
+                <h3>Schnell & Effizient</h3>
+                <p>Dank modernster Technologien...</p>
+            </div>
+            <div class="feature-card fade-in">
+                <img src="Sparschwein.jpg" alt="Faire Preise">
+                <h3>Faire Preise</h3>
+                <p>Als günstigster Webanbieter...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section about-section" id="about">
+    <div class="container">
+        <div class="about-content">
+            <div class="about-text fade-in">
+                <h2>Über mich</h2>
+                <p>Mein Name ist Nico Lamberti, ich mache meine ausbildung zum fachinformatiker in Systemintegration und möchte für sie die günstigste lösung anbieten ihr unternehmen ins Internet zu bruingen.</p>
+            </div>
+            <div class="about-image fade-in">
+                <img src="Person.jpeg" alt="Nico Lamberti beim Arbeiten">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section ai-section" id="ai">
+    <div class="container">
+        <div class="fade-in">
+            <img src="AI.jpg" alt="Künstliche Intelligenz im Webdesign">
+            <h2>Moderne Lösungen mit Künstlicher Intelligenz</h2>
+            <p>Ich nutze Künstliche Intelligenz...</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Weitere Dienstleistungen</h2>
+            <p>Alles aus einer Hand...</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card fade-in horizontal-card">
+                <img src="Kamera.jpg" alt="Professionelle Fotografie" class="feature-image">
+                <div class="feature-text">
+                    <h3>Professionelle Fotografie</h3>
+                    <p>In Zusammenarbeit mit Jan Dötsch...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section"><h3>Lamberti Webdesign</h3></div>
+            <div class="footer-section"><h3>Kontakt</h3></div>
+            <div class="footer-section"><h3>Services</h3></div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2025 Lamberti Webdesign</p></div>
+    </div>
+</footer>
+
+<script>
+    // Scroll Animation
+    const observer = new IntersectionObserver((entries) => { 
+        entries.forEach(e => { 
+            if(e.isIntersecting){ 
+                e.target.classList.add('visible'); 
+            } 
+        }); 
+    });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Header Scroll Effects und Progress Bar
+    window.addEventListener('scroll', function() {
+        const header = document.getElementById('header');
+        const scrollProgress = document.getElementById('scrollProgress');
+        const scrollTop = window.pageYOffset;
+        
+        // Header verkleinern beim Scrollen
+        if (scrollTop > 50) {
+            header.classList.add('scrolled');
+            scrollProgress.style.top = '60px';
+        } else {
+            header.classList.remove('scrolled');
+            scrollProgress.style.top = '80px';
+        }
+        
+        // Progress Bar
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        scrollProgress.style.width = progress + '%';
+    });
+
+    // Kontakt Modal Funktionen
+    function openContactModal() {
+        document.getElementById('contactOverlay').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeContactModal() {
+        document.getElementById('contactOverlay').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function submitContact(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const message = document.getElementById('message').value;
+        
+        // Hier würdest du normalerweise die Daten an einen Server senden
+        alert(`Vielen Dank für Ihre Nachricht, ${name}!\n\nWir werden uns in Kürze bei ${email} melden.`);
+        
+        // Formular zurücksetzen und schließen
+        document.getElementById('name').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('message').value = '';
+        closeContactModal();
+    }
+
+    // ESC-Taste zum Schließen des Modals
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeContactModal();
+        }
+    });
+</script>
+
+</body></html>
